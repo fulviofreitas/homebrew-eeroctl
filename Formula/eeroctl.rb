@@ -3,8 +3,8 @@ class Eeroctl < Formula
 
   desc "Command-line interface for managing Eero mesh Wi-Fi networks"
   homepage "https://github.com/fulviofreitas/eeroctl"
-  url "https://files.pythonhosted.org/packages/3f/4f/8d1d686805e76261d594ef072538765aeda4aece09a731bbe607a2d75483/eeroctl-3.6.1.tar.gz"
-  sha256 "1700ac7ddc471b7b88db1a2fc7d8c0072390aa1a5f65590e3bd282dd79028ab5"
+  url "https://files.pythonhosted.org/packages/93/f5/01f75588958f420d05b7b3164f7733428751e7dd7605e8b9f5bcdae9906c/eeroctl-3.7.0.tar.gz"
+  sha256 "4f69e320b7115b58dca268b1f82212c7878ccf6ab48465897b93d04e8662b32c"
   license "MIT"
   head "https://github.com/fulviofreitas/eeroctl.git", branch: "master"
 
