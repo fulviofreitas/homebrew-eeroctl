@@ -214,7 +214,25 @@ jobs:
           ln -sf "$GITHUB_WORKSPACE" "$TAP_PATH"
 
           echo "🍺 Installing eeroctl from local formula..."
-          brew install --build-from-source --verbose fulviofreitas/eeroctl/eeroctl
+          # post_install pip-installs eeroctl==VERSION from PyPI. The /simple/
+          # index is CDN-cached, so even after the probe above succeeded a later
+          # request can still hit an edge that does not list the release yet
+          # (3.8.0, 2026-12-04: probe passed, post_install 404'd seconds later).
+          # brew install exits non-zero when post_install fails, so retry only
+          # the post-install step, a bounded number of times.
+          if ! brew install --build-from-source --verbose fulviofreitas/eeroctl/eeroctl; then
+            for i in $(seq 1 8); do
+              echo "⏳ post_install retry $i/8 in 30s (PyPI index propagation)..."
+              sleep 30
+              if brew postinstall --verbose fulviofreitas/eeroctl/eeroctl; then
+                break
+              fi
+              if [ "$i" -eq 8 ]; then
+                echo "❌ post_install still failing after 8 retries"
+                exit 1
+              fi
+            done
+          fi
 
           echo ""
           echo "🧪 Running formula test block..."
