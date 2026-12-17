@@ -56,6 +56,6 @@ MIT
 
 ## 📊 Repository Metrics
 
-![Repository Metrics](./metrics.repository.svg)
+![Repository Metrics](https://raw.githubusercontent.com/fulviofreitas/homebrew-eeroctl/metrics/metrics.repository.svg)
 
 </div>
