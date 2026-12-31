@@ -63,6 +63,11 @@ env:
   # explicit approval. Keep this list tight — any account here can land code
   # via the auto-merge path.
   TRUSTED_BOTS: "ff-renovate[bot],dependabot[bot]"
+  # Formula bumps opened by update-formula.yml, which has already installed and
+  # tested them on macOS. They merge with no approval, but only when this bot
+  # opened the PR and it changes nothing except this file.
+  FORMULA_BOT: "ff-renovate[bot]"
+  FORMULA_FILE: "Formula/eeroctl.rb"
 
 jobs:
   # ==========================================================================
@@ -79,6 +84,7 @@ jobs:
     timeout-minutes: 3
     outputs:
       allowed: ${{ steps.check.outputs.allowed }}
+      required_approvals: ${{ steps.check.outputs.required_approvals }}
     steps:
       - name: 🔒 Validate PR author or owner approval
         id: check
@@ -142,6 +148,7 @@ jobs:
 
           BLOCKED=0
           ELIGIBLE=0
+          FORMULA_BUMPS=0
 
           for pr in "${PR_NUMBERS[@]}"; do
             PR_JSON=$(gh api "repos/$REPO/pulls/$pr")
@@ -171,6 +178,12 @@ jobs:
               fi
             done
             if [[ "$IS_BOT" == "true" ]]; then
+              if [[ "$AUTHOR" == "$FORMULA_BOT" ]]; then
+                FILES=$(gh api "repos/$REPO/pulls/$pr/files" --paginate --jq '.[].filename')
+                if [[ "$FILES" == "$FORMULA_FILE" ]]; then
+                  FORMULA_BUMPS=$((FORMULA_BUMPS + 1))
+                fi
+              fi
               echo "| #$pr | \`$AUTHOR\` | yes | n/a | ✅ trusted bot |" \
                 >> "$GITHUB_STEP_SUMMARY"
               ELIGIBLE=$((ELIGIBLE + 1))
@@ -222,6 +235,14 @@ jobs:
             echo "allowed=true" >> "$GITHUB_OUTPUT"
           fi
 
+          # The merge action checks approvals on its own. Waive them only when
+          # every eligible PR in scope is a formula bump.
+          if [[ $ELIGIBLE -gt 0 && $FORMULA_BUMPS -eq $ELIGIBLE ]]; then
+            echo "required_approvals=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "required_approvals=1" >> "$GITHUB_OUTPUT"
+          fi
+
   # ==========================================================================
   # 🤖 Auto-merge
   # --------------------------------------------------------------------------
@@ -257,4 +278,4 @@ jobs:
           merge-labels: "automerge"
           blocking-labels: "wip,do-not-merge,needs-review"
           merge-method: "squash"
-          required-approvals: "1"
+          required-approvals: ${{ needs.gate.outputs.required_approvals }}
