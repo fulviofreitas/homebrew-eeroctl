@@ -52,7 +52,7 @@ jobs:
           python-version: "3.12"
 
       - name: ⏳ Wait for PyPI availability
-        uses: fulviofreitas/workflow-arsenal/.github/actions/wait-for-pypi@7fcefdc57681a54229f0ae2c846f13d47e436e19 # v1.0.0
+        uses: fulviofreitas/workflow-arsenal/.github/actions/wait-for-pypi@64a4db203a1a4074ed5825deb2f82808137fcae0 # v1.1.1
         with:
           package: eeroctl
           version: ${{ github.event.client_payload.version || github.event.inputs.version }}
@@ -254,7 +254,7 @@ jobs:
 
       - name: 🔑 Generate GitHub App token
         id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
         with:
           client-id: ${{ secrets.RENOVATE_APP_ID }}
           private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
@@ -265,7 +265,7 @@ jobs:
           permission-pull-requests: write
 
       - name: 🚀 Open formula-update PR
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
+        uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8
         with:
           token: ${{ steps.app-token.outputs.token }}
           branch: bot/update-formula-${{ needs.generate.outputs.version }}
